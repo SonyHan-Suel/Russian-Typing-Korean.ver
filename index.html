@@ -1,0 +1,3268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Клавиши — 러시아어 자판 연습</title>
+  <meta name="description" content="러시아어 키릴 문자, 단어, 문장을 단계별로 연습할 수 있는 러시아어 타자연습 웹사이트입니다." />
+  <style>
+    :root {
+      --bg: #f7f3ea;
+      --bg-2: #efe7d8;
+      --ink: #2b2118;
+      --muted: #7a6b5b;
+      --card: rgba(255, 252, 245, 0.88);
+      --line: rgba(83, 63, 42, 0.14);
+      --accent: #8f5f35;
+      --accent-2: #b9864f;
+      --good: #2f8f62;
+      --bad: #c84e44;
+      --warn: #d7962d;
+      --shadow: 0 22px 70px rgba(51, 35, 18, .16);
+      --radius: 28px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: Pretendard, Inter, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: "Georgia", "Times New Roman", "Noto Serif KR", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(240, 207, 152, .45), transparent 28%),
+        radial-gradient(circle at 88% 15%, rgba(143, 95, 53, .18), transparent 30%),
+        linear-gradient(140deg, var(--bg), var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    body.dark {
+      --bg: #17130f;
+      --bg-2: #251e18;
+      --ink: #f4ecdf;
+      --muted: #b9aa98;
+      --card: rgba(38, 31, 25, .86);
+      --line: rgba(255, 236, 209, .13);
+      --accent: #d5a46b;
+      --accent-2: #e8bd82;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .42);
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button {
+      border: 0;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 252, 245, .55);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(48, 31, 12, .08);
+    }
+    body.dark .topbar { background: rgba(38, 31, 25, .55); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+    .brand-mark {
+      width: 38px; height: 38px;
+      display: grid; place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      color: #fff8ec;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(143, 95, 53, .25);
+    }
+    .brand-title { line-height: 1.05; }
+    .brand-title strong { display: block; font-size: 15px; letter-spacing: -.02em; }
+    .brand-title span { display: block; color: var(--muted); font-size: 12px; }
+
+    .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.46);
+      border: 1px solid var(--line);
+      transition: transform .16s ease, background .16s ease, box-shadow .16s ease;
+    }
+    body.dark .pill { background: rgba(255,255,255,.06); }
+    .pill:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(49, 31, 12, .08); }
+    .pill.primary { background: var(--ink); color: var(--bg); border-color: transparent; }
+
+    .screen {
+      display: none;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeIn .28s ease both;
+    }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      min-height: calc(100vh - 130px);
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero-card, .panel, .practice-card, .keyboard, .modal-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .hero-card { padding: 42px; position: relative; overflow: hidden; }
+    .hero-card::after {
+      content: "";
+      position: absolute; inset: auto -70px -110px auto;
+      width: 260px; height: 260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(143,95,53,.22), transparent 62%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255,255,255,.35);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(40px, 7vw, 78px);
+      letter-spacing: -.08em;
+      line-height: .92;
+    }
+    .ru-title {
+      font-family: var(--serif);
+      font-size: clamp(25px, 4vw, 48px);
+      letter-spacing: -.03em;
+      color: var(--accent);
+      margin-top: 12px;
+    }
+    .hero-copy {
+      max-width: 620px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 16px;
+      margin: 24px 0 30px;
+    }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .big-btn {
+      min-height: 54px;
+      padding: 0 22px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 800;
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: 0 16px 34px rgba(43,33,24,.18);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .big-btn.secondary { background: rgba(255,255,255,.55); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+    body.dark .big-btn.secondary { background: rgba(255,255,255,.07); }
+    .big-btn:hover { transform: translateY(-2px); filter: brightness(1.03); }
+
+    .desk {
+      min-height: auto;
+      overflow: hidden;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      max-width: 430px;
+      margin-left: auto;
+    }
+    .desk-surface { display: none; }
+    .object {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255,252,245,.86), rgba(255,248,237,.62));
+      box-shadow: 0 12px 30px rgba(51,35,18,.08);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      text-align: left;
+      min-height: 76px;
+    }
+    body.dark .object { background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.04)); }
+    .object:hover { transform: translateX(4px); box-shadow: 0 20px 44px rgba(51,35,18,.16); border-color: rgba(143,95,53,.32); }
+    .object .icon {
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(143,95,53,.10);
+      font-size: 23px;
+      flex: 0 0 auto;
+    }
+    .object strong { font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
+    .object span:not(.icon) { display: none; }
+    .laptop, .note, .clock, .game, .login-card { position: static; width: auto; height: auto; transform: none; border-radius: 20px; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+    .menu-card {
+      padding: 24px;
+      min-height: 190px;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: var(--card);
+      box-shadow: 0 16px 40px rgba(51,35,18,.08);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .menu-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .menu-card small { color: var(--muted); line-height: 1.5; }
+    .menu-card b { font-size: 22px; }
+    .menu-card .tag { align-self: flex-start; margin-bottom: 12px; padding: 7px 10px; border-radius: 999px; background: rgba(143,95,53,.12); color: var(--accent); font-size: 12px; font-weight: 800; }
+
+    .panel { padding: 30px; }
+    .section-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-end; margin-bottom: 18px; }
+    .section-head h2 { margin: 0; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.05em; }
+    .section-head p { margin: 8px 0 0; color: var(--muted); line-height: 1.65; }
+
+    .practice-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 16px;
+      align-items: start;
+    }
+    .practice-card { padding: 28px; min-height: 420px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255,255,255,.32);
+    }
+    body.dark .stat { background: rgba(255,255,255,.05); }
+    .stat span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .stat b { font-size: 24px; font-variant-numeric: tabular-nums; }
+
+    .target-meta { display:flex; justify-content: space-between; align-items:center; gap: 10px; color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .target-ko {
+      margin: 0 0 14px;
+      color: var(--accent);
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+    .target-text {
+      min-height: 116px;
+      padding: 22px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.43);
+      border: 1px solid var(--line);
+      font-family: var(--serif);
+      font-size: clamp(32px, 5vw, 58px);
+      line-height: 1.24;
+      letter-spacing: .01em;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+    body.dark .target-text { background: rgba(255,255,255,.05); }
+    .target-text.long { font-size: clamp(18px, 2.3vw, 28px); line-height: 1.55; max-height: 330px; overflow: auto; }
+    .char.correct { color: var(--good); }
+    .char.wrong { color: var(--bad); background: rgba(200,78,68,.13); border-radius: 4px; }
+    .char.pending { color: rgba(122,107,91,.7); }
+    .char.current { box-shadow: inset 0 -3px 0 rgba(143,95,53,.35); }
+
+    .typing-input {
+      width: 100%;
+      min-height: 76px;
+      margin-top: 16px;
+      resize: vertical;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.62);
+      color: var(--ink);
+      padding: 18px 20px;
+      font-size: 24px;
+      line-height: 1.45;
+      outline: none;
+    }
+    body.dark .typing-input { background: rgba(255,255,255,.07); }
+    .typing-input:focus { border-color: rgba(143,95,53,.55); box-shadow: 0 0 0 4px rgba(143,95,53,.10); }
+    .hint-line { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); margin-top: 12px; font-size: 13px; }
+    .result-line { min-height: 24px; margin-top: 12px; font-weight: 800; }
+    .result-line.good { color: var(--good); }
+    .result-line.bad { color: var(--bad); }
+
+    .side-panel { display: flex; flex-direction: column; gap: 12px; }
+    .progressbar { height: 10px; background: rgba(143,95,53,.14); border-radius: 999px; overflow: hidden; }
+    .progressbar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: inherit; transition: width .2s ease; }
+    .mini-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 210px; overflow: auto; }
+    .mini-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; color: var(--muted); font-size: 13px; }
+    .mini-item.active { color: var(--ink); background: rgba(143,95,53,.10); border-color: rgba(143,95,53,.22); }
+
+    .keyboard {
+      margin-top: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 48px rgba(51,35,18,.10);
+    }
+    .kb-row { display: flex; justify-content: center; gap: 7px; margin: 7px 0; }
+    .key {
+      min-width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.56);
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      transition: transform .08s ease, background .12s ease, box-shadow .12s ease;
+      user-select: none;
+    }
+    body.dark .key { background: rgba(255,255,255,.07); }
+    .key:hover, .key.active { transform: translateY(2px); background: rgba(143,95,53,.18); box-shadow: inset 0 2px 8px rgba(51,35,18,.16); }
+    .key b { font-size: 20px; font-family: var(--serif); }
+    .key small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; font-family: var(--sans); }
+    .key.wide { min-width: 92px; }
+    .key.space { width: 360px; max-width: 45vw; }
+
+    .modal {
+      position: fixed; inset: 0; z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: rgba(32, 22, 12, .34);
+      backdrop-filter: blur(10px);
+    }
+    .modal.active { display: grid; }
+    .modal-card {
+      width: min(720px, 100%);
+      max-height: min(82vh, 760px);
+      overflow: auto;
+      padding: 28px;
+    }
+    .modal-head { display: flex; justify-content: space-between; gap: 14px; align-items: start; margin-bottom: 18px; }
+    .modal-head h3 { margin: 0; font-size: 28px; letter-spacing: -.04em; }
+    .close { width: 38px; height: 38px; border-radius: 14px; background: rgba(255,255,255,.45); border: 1px solid var(--line); }
+    body.dark .close { background: rgba(255,255,255,.08); }
+    .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .choice {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.42);
+      border: 1px solid var(--line);
+      text-align: left;
+    }
+    body.dark .choice { background: rgba(255,255,255,.06); }
+    .choice strong { display: block; font-size: 17px; margin-bottom: 6px; }
+    .choice span { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .settings-grid { display: grid; gap: 14px; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; }
+    .switch { width: 52px; height: 30px; border-radius: 999px; background: rgba(122,107,91,.25); padding: 3px; }
+    .switch i { display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .16s ease; }
+    .switch.on { background: var(--accent); }
+    .switch.on i { transform: translateX(22px); }
+    .select { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.5); color: var(--ink); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+      opacity: 0; pointer-events: none;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      z-index: 70;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+
+    .empty-state {
+      min-height: 460px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 32px;
+    }
+    .empty-state h2 { font-size: 42px; letter-spacing: -.05em; margin: 0 0 10px; }
+    .empty-state p { color: var(--muted); line-height: 1.7; }
+
+    @media (max-width: 980px) {
+      .hero, .practice-layout { grid-template-columns: 1fr; }
+      .desk { flex-wrap: wrap; }
+      .object { flex-basis: calc(50% - 8px); }
+      .login-card { display: none; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .key { min-width: 36px; height: 44px; border-radius: 11px; }
+      .keyboard { overflow-x: auto; }
+      .kb-row { min-width: 760px; justify-content: flex-start; }
+    }
+
+    @media (max-width: 620px) {
+      .app { padding: 12px; }
+      .topbar { border-radius: 22px; align-items: flex-start; }
+      .brand-title span { display:none; }
+      .pill { padding: 9px 10px; font-size: 13px; }
+      .hero-card, .panel, .practice-card, .modal-card { padding: 20px; border-radius: 22px; }
+      .desk { display: flex; flex-direction: column; }
+      .modal-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .target-text { font-size: 34px; }
+    }
+
+
+    /* =========================================================
+       Lavender Cozy Redesign — visual-only upgrade
+       이후 이미지/애니메이션을 입히기 쉽도록 CSS만으로 분위기 강화
+       ========================================================= */
+    :root {
+      --bg: #17142a;
+      --bg-2: #25203f;
+      --ink: #2b2441;
+      --muted: #817595;
+      --card: rgba(255, 250, 255, 0.82);
+      --line: rgba(112, 91, 145, 0.18);
+      --accent: #8c6de8;
+      --accent-2: #f0a7cf;
+      --accent-3: #9ed7ff;
+      --good: #3b9f7a;
+      --bad: #d75f7a;
+      --warn: #e4a94f;
+      --shadow: 0 28px 90px rgba(27, 20, 56, .24);
+      --radius: 34px;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 16% 20%, rgba(243, 166, 211, .42), transparent 28%),
+        radial-gradient(circle at 78% 16%, rgba(151, 124, 235, .46), transparent 30%),
+        radial-gradient(circle at 70% 76%, rgba(123, 202, 255, .22), transparent 34%),
+        linear-gradient(145deg, #201a39 0%, #332957 43%, #4a376b 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 58px 58px;
+      mask-image: radial-gradient(circle at 50% 20%, #000 0%, transparent 78%);
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto -8vw -14vh -8vw;
+      height: 44vh;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse at 25% 20%, rgba(255, 224, 251, .48), transparent 42%),
+        radial-gradient(ellipse at 75% 30%, rgba(197, 180, 255, .42), transparent 45%),
+        linear-gradient(180deg, transparent, rgba(19, 14, 38, .36));
+      filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      padding: 26px;
+    }
+
+    .app::before {
+      content: "";
+      position: fixed;
+      left: 5vw;
+      top: 9vh;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 233, 174, .28), transparent 66%);
+      filter: blur(1px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .topbar {
+      max-width: 1220px;
+      padding: 12px 16px;
+      background: rgba(255, 250, 255, .68);
+      border: 1px solid rgba(255, 255, 255, .42);
+      box-shadow: 0 18px 54px rgba(19, 14, 38, .18);
+    }
+
+    .brand-mark {
+      background: linear-gradient(145deg, #7e65dd, #f0a7cf 88%);
+      box-shadow: 0 14px 34px rgba(130, 102, 223, .34);
+    }
+
+    .brand-title strong { color: #2a2243; }
+    .pill {
+      background: rgba(255, 255, 255, .56);
+      border-color: rgba(118, 91, 145, .14);
+      color: #342a4c;
+    }
+    .pill.primary {
+      background: linear-gradient(135deg, #7e65dd, #a875e9);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(126, 101, 221, .28);
+    }
+
+    .screen { max-width: 1220px; }
+
+    .hero {
+      grid-template-columns: minmax(0, 1.13fr) minmax(360px, .87fr);
+      gap: 28px;
+      min-height: calc(100vh - 118px);
+      align-items: stretch;
+    }
+
+    .hero-card, .panel, .practice-card, .keyboard, .modal-card {
+      border: 1px solid rgba(255, 255, 255, .44);
+      background:
+        linear-gradient(145deg, rgba(255, 252, 255, .92), rgba(248, 241, 255, .78));
+      box-shadow:
+        0 34px 90px rgba(22, 15, 47, .24),
+        inset 0 1px 0 rgba(255, 255, 255, .74);
+    }
+
+    .hero-card {
+      padding: clamp(34px, 5vw, 64px);
+      min-height: 640px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      isolation: isolate;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 28px 32px auto auto;
+      width: 190px;
+      height: 190px;
+      border-radius: 42px;
+      background:
+        linear-gradient(90deg, rgba(124, 97, 223, .18) 12%, transparent 12% 18%, rgba(124, 97, 223, .12) 18% 30%, transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0));
+      opacity: .65;
+      transform: rotate(8deg);
+      z-index: -1;
+      filter: blur(.2px);
+    }
+
+    .hero-card::after {
+      width: 360px;
+      height: 360px;
+      inset: auto -120px -150px auto;
+      background:
+        radial-gradient(circle, rgba(240, 167, 207, .34), transparent 62%);
+      z-index: -1;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      background: rgba(255, 255, 255, .58);
+      color: #6d5d83;
+      border-color: rgba(123, 95, 150, .16);
+      box-shadow: 0 12px 28px rgba(65, 48, 103, .08);
+    }
+
+    h1 {
+      color: #241d38;
+      text-shadow: 0 1px 0 rgba(255,255,255,.5);
+      font-size: clamp(50px, 7vw, 88px);
+      letter-spacing: -.085em;
+    }
+
+    .ru-title {
+      color: #7b61d8;
+      text-shadow: 0 10px 34px rgba(123, 97, 216, .18);
+    }
+
+    .hero-copy {
+      color: #746884;
+      font-size: 17px;
+      max-width: 670px;
+    }
+
+    .desk {
+      max-width: none;
+      min-height: 640px;
+      padding: 28px;
+      justify-content: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    .desk::before {
+      content: "MENU";
+      position: absolute;
+      top: 26px;
+      right: 28px;
+      letter-spacing: .22em;
+      color: rgba(72, 58, 102, .28);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .object {
+      min-height: 92px;
+      padding: 20px 22px;
+      border-radius: 26px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.78), rgba(247, 240, 255, .62));
+      border-color: rgba(125, 97, 157, .16);
+      box-shadow:
+        0 16px 34px rgba(38, 28, 73, .10),
+        inset 0 1px 0 rgba(255,255,255,.8);
+      gap: 18px;
+    }
+
+    .object:hover {
+      transform: translateX(8px) scale(1.015);
+      box-shadow: 0 26px 62px rgba(48, 37, 85, .20);
+      border-color: rgba(126, 101, 221, .38);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.94), rgba(242, 232, 255, .78));
+    }
+
+    .object .icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 21px;
+      font-size: 30px;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,.75), transparent 42%),
+        linear-gradient(145deg, rgba(126, 101, 221, .20), rgba(240, 167, 207, .24));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 12px 24px rgba(126,101,221,.14);
+    }
+
+    .object strong {
+      font-size: 24px;
+      color: #2f2547;
+      letter-spacing: -.035em;
+    }
+
+    .panel {
+      padding: clamp(34px, 5vw, 56px);
+      min-height: calc(100vh - 142px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      right: -90px;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(159, 122, 234, .20), transparent 64%);
+      pointer-events: none;
+    }
+
+    .section-head {
+      align-items: flex-start;
+      margin-bottom: 30px;
+    }
+
+    .section-head h2 {
+      color: #241d38;
+      font-size: clamp(42px, 6vw, 66px);
+      letter-spacing: -.07em;
+    }
+
+    .section-head p {
+      color: #746884;
+      font-size: 16px;
+    }
+
+    .menu-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 20px;
+    }
+
+    .menu-card {
+      min-height: 310px;
+      padding: 30px;
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 80% 12%, rgba(240, 167, 207, .23), transparent 30%),
+        linear-gradient(145deg, rgba(255,255,255,.9), rgba(247, 240, 255,.74));
+      border-color: rgba(130, 102, 174, .16);
+      box-shadow: 0 24px 62px rgba(40, 30, 75, .13);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-card::after {
+      content: "⌨";
+      position: absolute;
+      right: 22px;
+      bottom: 16px;
+      font-size: 74px;
+      line-height: 1;
+      color: rgba(126, 101, 221, .10);
+      font-family: var(--sans);
+    }
+
+    .menu-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 36px 84px rgba(40, 30, 75, .23);
+    }
+
+    .menu-card .tag {
+      padding: 9px 13px;
+      background: rgba(126, 101, 221, .13);
+      color: #765cd0;
+      border: 1px solid rgba(126,101,221,.12);
+    }
+
+    .menu-card b {
+      font-size: clamp(26px, 2.4vw, 34px);
+      line-height: 1.18;
+      color: #2a2243;
+      letter-spacing: -.045em;
+      z-index: 1;
+    }
+
+    .menu-card small {
+      color: #776a8d;
+      font-size: 16px;
+      line-height: 1.6;
+      z-index: 1;
+    }
+
+    .practice-layout {
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 20px;
+    }
+
+    .practice-card {
+      padding: clamp(28px, 4vw, 44px);
+      min-height: 540px;
+    }
+
+    .stat, .target-text, .typing-input, .choice, .setting-row, .mini-item {
+      background: rgba(255, 255, 255, .56);
+      border-color: rgba(118, 91, 145, .14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
+    }
+
+    .target-ko {
+      color: #765cd0;
+      font-size: 36px;
+    }
+
+    .target-text {
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.75), rgba(248, 241, 255, .62));
+      font-size: clamp(42px, 5.4vw, 66px);
+      color: #241d38;
+    }
+
+    .typing-input:focus {
+      border-color: rgba(126, 101, 221, .58);
+      box-shadow: 0 0 0 5px rgba(126, 101, 221, .12);
+    }
+
+    .progressbar {
+      background: rgba(126, 101, 221, .13);
+    }
+
+    .progressbar > div {
+      background: linear-gradient(90deg, #7e65dd, #f0a7cf);
+    }
+
+    .keyboard {
+      padding: 20px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.84), rgba(241, 232, 255, .68));
+    }
+
+    .key {
+      min-width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .74);
+      border-color: rgba(118, 91, 145, .15);
+      box-shadow: 0 8px 16px rgba(45, 35, 83, .08);
+    }
+
+    .key:hover, .key.active {
+      background: rgba(126, 101, 221, .20);
+      box-shadow: inset 0 3px 8px rgba(45, 35, 83, .15);
+    }
+
+    .key b { color: #302649; }
+    .key small { color: #827494; }
+
+    .modal {
+      background: rgba(24, 18, 43, .48);
+      backdrop-filter: blur(14px);
+    }
+
+    .modal-card {
+      width: min(900px, 100%);
+      padding: clamp(28px, 4vw, 42px);
+      border-radius: 36px;
+    }
+
+    .modal-head h3 {
+      font-size: clamp(32px, 4vw, 46px);
+      color: #241d38;
+    }
+
+    .close {
+      width: 48px;
+      height: 48px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.62);
+    }
+
+    .modal-grid {
+      gap: 16px;
+    }
+
+    .choice {
+      min-height: 136px;
+      padding: 24px;
+      border-radius: 26px;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-4px);
+      border-color: rgba(126, 101, 221, .34);
+      box-shadow: 0 22px 52px rgba(40, 30, 75, .16);
+    }
+
+    .choice strong {
+      font-size: 23px;
+      color: #2a2243;
+      margin-bottom: 10px;
+      letter-spacing: -.035em;
+    }
+
+    .choice span {
+      font-size: 15px;
+      color: #776a8d;
+    }
+
+    .empty-state h2 { color: #241d38; }
+
+    body.dark {
+      --ink: #f5efff;
+      --muted: #c7bad9;
+      --card: rgba(43, 35, 70, .72);
+      --line: rgba(255,255,255,.14);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(240, 167, 207, .19), transparent 32%),
+        radial-gradient(circle at 80% 14%, rgba(126, 101, 221, .24), transparent 30%),
+        linear-gradient(145deg, #151126, #241d3d 48%, #342852);
+    }
+
+    body.dark .hero-card,
+    body.dark .panel,
+    body.dark .practice-card,
+    body.dark .keyboard,
+    body.dark .modal-card,
+    body.dark .topbar {
+      background: linear-gradient(145deg, rgba(49, 40, 78, .86), rgba(34, 27, 56, .72));
+      border-color: rgba(255,255,255,.12);
+    }
+
+    body.dark h1,
+    body.dark .section-head h2,
+    body.dark .modal-head h3,
+    body.dark .object strong,
+    body.dark .menu-card b,
+    body.dark .choice strong,
+    body.dark .target-text,
+    body.dark .target-text,
+    body.dark .brand-title strong,
+    body.dark .empty-state h2 { color: #fff8ff; }
+
+    body.dark .object,
+    body.dark .menu-card,
+    body.dark .choice,
+    body.dark .stat,
+    body.dark .target-text,
+    body.dark .typing-input,
+    body.dark .setting-row,
+    body.dark .mini-item,
+    body.dark .key,
+    body.dark .close,
+    body.dark .pill {
+      background: rgba(255,255,255,.07);
+      border-color: rgba(255,255,255,.13);
+      color: #f5efff;
+    }
+
+    body.dark .object .icon { background: rgba(255,255,255,.10); }
+    body.dark .ru-title,
+    body.dark .target-ko { color: #c8b8ff; }
+    body.dark .hero-copy,
+    body.dark .section-head p,
+    body.dark .menu-card small,
+    body.dark .choice span { color: #c7bad9; }
+    body.dark .pill.primary { background: linear-gradient(135deg, #8c6de8, #f0a7cf); color: #fff; }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-card, .desk { min-height: auto; }
+      .desk { max-width: none; }
+      .object { flex-basis: auto; }
+      .login-card { display: flex; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .menu-card { min-height: 220px; }
+      .practice-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .app { padding: 12px; }
+      .hero-card { padding: 28px; }
+      .desk { padding: 20px; gap: 12px; }
+      .object { min-height: 78px; border-radius: 22px; }
+      .object .icon { width: 48px; height: 48px; font-size: 25px; }
+      .object strong { font-size: 20px; }
+      .section-head h2 { font-size: 38px; }
+      .menu-card { min-height: 190px; padding: 24px; }
+      .modal-card { border-radius: 28px; }
+      .choice { min-height: 118px; }
+    }
+
+
+    /* =========================================================
+       Main screen spacing & card-tone adjustment
+       - 제목 카드와 기능 카드 사이 간격 축소
+       - 메인 화면의 큰 배경 박스만 조금 더 진한 라벤더 톤으로 조정
+       - 기능 버튼 자체의 색상은 기존 유지
+       ========================================================= */
+    #home .hero {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+    }
+
+    #home .hero-card {
+      background:
+        linear-gradient(145deg, rgba(244, 236, 251, .95), rgba(223, 211, 237, .84));
+    }
+
+    #home .desk.hero-card {
+      background:
+        linear-gradient(145deg, rgba(242, 234, 249, .95), rgba(218, 205, 233, .86));
+    }
+
+    @media (max-width: 980px) {
+      #home .hero {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="brand" onclick="goHome()" aria-label="메인으로 이동">
+        <span class="brand-mark">Я</span>
+        <span class="brand-title"><strong>Клавиши</strong><span>러시아어 자판 연습</span></span>
+      </button>
+      <nav class="nav-actions">
+        <button class="pill" onclick="goBack()">뒤로가기</button>
+        <button class="pill" onclick="goHome()">메인화면</button>
+        <button class="pill primary" onclick="openSettings()">환경설정</button>
+      </nav>
+    </header>
+
+    <main id="home" class="screen active">
+      <section class="hero">
+        <div class="hero-card">
+          <div class="eyebrow">⌨️ 키릴 문자부터 문장까지</div>
+          <h1>러시아어<br/>자판 연습</h1>
+          <div class="ru-title">Практика печати</div>
+          <p class="hero-copy">
+            한국어 키보드에 익숙한 학습자를 위해, 러시아어 배열과 한글 자모 힌트를 함께 보여주는 타자 연습 프로토타입입니다.
+            키릴 문자, 단어, 문장, 장문을 단계별로 연습할 수 있습니다.
+          </p>
+          
+        </div>
+
+        <div class="desk hero-card" aria-label="메인 메뉴">
+          <div class="desk-surface"></div>
+          <button class="object note" onclick="openInfo()">
+            <span class="icon">📄</span>
+            <strong>소개</strong>
+          </button>
+          <button class="object login-card" onclick="openLogin()">
+            <span class="icon">👤</span>
+            <strong id="loginLabel">닉네임 설정</strong>
+          </button>
+          <button class="object laptop" onclick="showScreen('practiceMenu')">
+            <span class="icon">💻</span>
+            <strong>연습시작</strong>
+          </button>
+          <button class="object game" onclick="showGame()">
+            <span class="icon">🎮</span>
+            <strong>게임하기</strong>
+          </button>
+          <button class="object clock" onclick="openSettings()">
+            <span class="icon">⚙️</span>
+            <strong>환경설정</strong>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <main id="practiceMenu" class="screen">
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>연습 선택</h2>
+            <p>초심자는 키릴 문자 → 단어 → 단문 → 장문 순서로 진행하는 것을 권장합니다.</p>
+          </div>
+        </div>
+        <div class="menu-grid">
+          <button class="menu-card" onclick="openCyrillicChoice()">
+            <span class="tag">STEP 1</span>
+            <b>키릴 문자 연습</b>
+            <small>러시아어의 기초인 키릴 문자 입력을 연습합니다.</small>
+          </button>
+          <button class="menu-card" onclick="startWordPractice()">
+            <span class="tag">STEP 2</span>
+            <b>러시아 단어 연습</b>
+            <small>다양한 러시아어 단어 입력을 연습합니다.</small>
+          </button>
+          <button class="menu-card" onclick="openSentenceChoice()">
+            <span class="tag">STEP 3</span>
+            <b>러시아 문장 연습</b>
+            <small>러시아어 단문과 장문을 연습합니다.</small>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <main id="practice" class="screen">
+      <section class="practice-layout">
+        <div>
+          <div class="practice-card">
+            <div class="target-meta">
+              <span id="modeLabel">연습</span>
+              <span id="counterLabel">0 / 0</span>
+            </div>
+            <p id="targetKo" class="target-ko"></p>
+            <div id="targetText" class="target-text"></div>
+            <textarea id="typingInput" class="typing-input" autocomplete="off" spellcheck="false" placeholder="여기에 입력하세요. Enter를 누르면 다음 문제로 넘어갑니다."></textarea>
+            <div class="hint-line">
+              <span>Alt+Shift키 입력 시 러시아어 자판으로 변경할 수 있습니다. 언어 설치가 필요합니다.</span>
+            </div>
+            <div id="resultLine" class="result-line"></div>
+          </div>
+          <div class="keyboard" id="keyboard"></div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel">
+            <div class="progressbar"><div id="progressFill"></div></div>
+            <div class="stats" style="margin-top:14px;">
+              <div class="stat"><span>실시간 타율</span><b id="cpm">0</b></div>
+              <div class="stat"><span>정확도</span><b id="accuracy">100%</b></div>
+              <div class="stat"><span>오타 수</span><b id="mistakes">0</b></div>
+              <div class="stat"><span>완료</span><b id="completed">0</b></div>
+            </div>
+          </div>
+          <div class="panel">
+            <strong>출제 목록</strong>
+            <div id="miniList" class="mini-list"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <main id="longSelect" class="screen">
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <h2>장문 연습 선택</h2>
+            <p>장문 자료 리스트는 보강 후 추가할 예정입니다.</p>
+          </div>
+        </div>
+        <div id="longGrid" class="menu-grid"></div>
+      </section>
+    </main>
+
+    <main id="gameScreen" class="screen">
+      <section class="panel empty-state">
+        <div>
+          <h2>게임 모드는 준비 중입니다</h2>
+          <p>현재는 메인 구조만 구현했습니다. 추후 리듬 타자 게임, 채팅형 제한시간 게임으로 확장할 수 있습니다.</p>
+          <button class="big-btn" onclick="showScreen('practiceMenu')">연습 페이지로 이동</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">알림</h3>
+        <button class="close" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DATA = {
+  "shortWords": [
+    {
+      "ru": "дом",
+      "ko": "집"
+    },
+    {
+      "ru": "кот",
+      "ko": "고양이"
+    },
+    {
+      "ru": "пёс",
+      "ko": "개"
+    },
+    {
+      "ru": "лес",
+      "ko": "숲"
+    },
+    {
+      "ru": "сад",
+      "ko": "정원"
+    },
+    {
+      "ru": "мир",
+      "ko": "세계, 평화"
+    },
+    {
+      "ru": "год",
+      "ko": "해, 년"
+    },
+    {
+      "ru": "день",
+      "ko": "날, 하루"
+    },
+    {
+      "ru": "ночь",
+      "ko": "밤"
+    },
+    {
+      "ru": "утро",
+      "ko": "아침"
+    },
+    {
+      "ru": "стол",
+      "ko": "책상, 식탁"
+    },
+    {
+      "ru": "стул",
+      "ko": "의자"
+    },
+    {
+      "ru": "окно",
+      "ko": "창문"
+    },
+    {
+      "ru": "дверь",
+      "ko": "문"
+    },
+    {
+      "ru": "пол",
+      "ko": "바닥"
+    },
+    {
+      "ru": "сын",
+      "ko": "아들"
+    },
+    {
+      "ru": "дочь",
+      "ko": "딸"
+    },
+    {
+      "ru": "мама",
+      "ko": "엄마"
+    },
+    {
+      "ru": "папа",
+      "ko": "아빠"
+    },
+    {
+      "ru": "брат",
+      "ko": "형제, 남자 형제"
+    },
+    {
+      "ru": "друг",
+      "ko": "친구"
+    },
+    {
+      "ru": "имя",
+      "ko": "이름"
+    },
+    {
+      "ru": "рука",
+      "ko": "손, 팔"
+    },
+    {
+      "ru": "нога",
+      "ko": "다리, 발"
+    },
+    {
+      "ru": "нос",
+      "ko": "코"
+    },
+    {
+      "ru": "глаз",
+      "ko": "눈"
+    },
+    {
+      "ru": "ухо",
+      "ko": "귀"
+    },
+    {
+      "ru": "рот",
+      "ko": "입"
+    },
+    {
+      "ru": "вода",
+      "ko": "물"
+    },
+    {
+      "ru": "хлеб",
+      "ko": "빵"
+    },
+    {
+      "ru": "суп",
+      "ko": "수프, 국"
+    },
+    {
+      "ru": "чай",
+      "ko": "차"
+    },
+    {
+      "ru": "сок",
+      "ko": "주스"
+    },
+    {
+      "ru": "сыр",
+      "ko": "치즈"
+    },
+    {
+      "ru": "рис",
+      "ko": "쌀, 밥"
+    },
+    {
+      "ru": "соль",
+      "ko": "소금"
+    },
+    {
+      "ru": "мясо",
+      "ko": "고기"
+    },
+    {
+      "ru": "рыба",
+      "ko": "생선, 물고기"
+    },
+    {
+      "ru": "яйцо",
+      "ko": "달걀"
+    },
+    {
+      "ru": "врач",
+      "ko": "의사"
+    },
+    {
+      "ru": "урок",
+      "ko": "수업"
+    },
+    {
+      "ru": "текст",
+      "ko": "글, 본문"
+    },
+    {
+      "ru": "слово",
+      "ko": "단어, 말"
+    },
+    {
+      "ru": "буква",
+      "ko": "글자, 문자"
+    },
+    {
+      "ru": "язык",
+      "ko": "언어, 혀"
+    },
+    {
+      "ru": "книга",
+      "ko": "책"
+    },
+    {
+      "ru": "ручка",
+      "ko": "펜, 손잡이"
+    },
+    {
+      "ru": "карта",
+      "ko": "지도, 카드"
+    },
+    {
+      "ru": "школа",
+      "ko": "학교"
+    },
+    {
+      "ru": "класс",
+      "ko": "반, 교실"
+    },
+    {
+      "ru": "город",
+      "ko": "도시"
+    },
+    {
+      "ru": "улица",
+      "ko": "거리"
+    },
+    {
+      "ru": "метро",
+      "ko": "지하철"
+    },
+    {
+      "ru": "парк",
+      "ko": "공원"
+    },
+    {
+      "ru": "банк",
+      "ko": "은행"
+    },
+    {
+      "ru": "кафе",
+      "ko": "카페"
+    },
+    {
+      "ru": "кино",
+      "ko": "영화"
+    },
+    {
+      "ru": "театр",
+      "ko": "극장"
+    },
+    {
+      "ru": "музей",
+      "ko": "박물관"
+    },
+    {
+      "ru": "домик",
+      "ko": "작은 집"
+    },
+    {
+      "ru": "лето",
+      "ko": "여름"
+    },
+    {
+      "ru": "зима",
+      "ko": "겨울"
+    },
+    {
+      "ru": "весна",
+      "ko": "봄"
+    },
+    {
+      "ru": "осень",
+      "ko": "가을"
+    },
+    {
+      "ru": "снег",
+      "ko": "눈"
+    },
+    {
+      "ru": "дождь",
+      "ko": "비"
+    },
+    {
+      "ru": "ветер",
+      "ko": "바람"
+    },
+    {
+      "ru": "солнце",
+      "ko": "태양, 햇빛"
+    },
+    {
+      "ru": "небо",
+      "ko": "하늘"
+    },
+    {
+      "ru": "море",
+      "ko": "바다"
+    },
+    {
+      "ru": "река",
+      "ko": "강"
+    },
+    {
+      "ru": "гора",
+      "ko": "산"
+    },
+    {
+      "ru": "поле",
+      "ko": "들판"
+    },
+    {
+      "ru": "цвет",
+      "ko": "색"
+    },
+    {
+      "ru": "свет",
+      "ko": "빛"
+    },
+    {
+      "ru": "тень",
+      "ko": "그림자"
+    },
+    {
+      "ru": "звук",
+      "ko": "소리"
+    },
+    {
+      "ru": "песня",
+      "ko": "노래"
+    },
+    {
+      "ru": "фильм",
+      "ko": "영화"
+    },
+    {
+      "ru": "фото",
+      "ko": "사진"
+    },
+    {
+      "ru": "игра",
+      "ko": "게임, 놀이"
+    },
+    {
+      "ru": "спорт",
+      "ko": "스포츠"
+    },
+    {
+      "ru": "мяч",
+      "ko": "공"
+    },
+    {
+      "ru": "бег",
+      "ko": "달리기"
+    },
+    {
+      "ru": "сон",
+      "ko": "잠, 꿈"
+    },
+    {
+      "ru": "сила",
+      "ko": "힘"
+    },
+    {
+      "ru": "ум",
+      "ko": "지성, 머리"
+    },
+    {
+      "ru": "душа",
+      "ko": "영혼, 마음"
+    },
+    {
+      "ru": "страх",
+      "ko": "두려움"
+    },
+    {
+      "ru": "смех",
+      "ko": "웃음"
+    },
+    {
+      "ru": "боль",
+      "ko": "아픔, 고통"
+    },
+    {
+      "ru": "путь",
+      "ko": "길, 경로"
+    },
+    {
+      "ru": "знак",
+      "ko": "표시, 표지"
+    },
+    {
+      "ru": "план",
+      "ko": "계획"
+    },
+    {
+      "ru": "цель",
+      "ko": "목표"
+    },
+    {
+      "ru": "дело",
+      "ko": "일, 사건"
+    },
+    {
+      "ru": "час",
+      "ko": "시간, 한 시간"
+    },
+    {
+      "ru": "минута",
+      "ko": "분"
+    },
+    {
+      "ru": "рубль",
+      "ko": "루블"
+    },
+    {
+      "ru": "рынок",
+      "ko": "시장"
+    }
+  ],
+  "longWords": [
+    {
+      "ru": "студент",
+      "ko": "학생, 대학생"
+    },
+    {
+      "ru": "учитель",
+      "ko": "교사"
+    },
+    {
+      "ru": "подруга",
+      "ko": "여자 친구, 친구"
+    },
+    {
+      "ru": "семья",
+      "ko": "가족"
+    },
+    {
+      "ru": "родители",
+      "ko": "부모"
+    },
+    {
+      "ru": "сестра",
+      "ko": "자매, 여자 형제"
+    },
+    {
+      "ru": "дедушка",
+      "ko": "할아버지"
+    },
+    {
+      "ru": "бабушка",
+      "ko": "할머니"
+    },
+    {
+      "ru": "ребёнок",
+      "ko": "아이"
+    },
+    {
+      "ru": "человек",
+      "ko": "사람, 인간"
+    },
+    {
+      "ru": "мужчина",
+      "ko": "남자"
+    },
+    {
+      "ru": "женщина",
+      "ko": "여자"
+    },
+    {
+      "ru": "сосед",
+      "ko": "이웃"
+    },
+    {
+      "ru": "работа",
+      "ko": "일, 직장"
+    },
+    {
+      "ru": "вопрос",
+      "ko": "질문, 문제"
+    },
+    {
+      "ru": "ответ",
+      "ko": "대답"
+    },
+    {
+      "ru": "пример",
+      "ko": "예시"
+    },
+    {
+      "ru": "ошибка",
+      "ko": "실수, 오류"
+    },
+    {
+      "ru": "задача",
+      "ko": "과제, 문제"
+    },
+    {
+      "ru": "история",
+      "ko": "역사, 이야기"
+    },
+    {
+      "ru": "культура",
+      "ko": "문화"
+    },
+    {
+      "ru": "музыка",
+      "ko": "음악"
+    },
+    {
+      "ru": "картина",
+      "ko": "그림"
+    },
+    {
+      "ru": "журнал",
+      "ko": "잡지"
+    },
+    {
+      "ru": "газета",
+      "ko": "신문"
+    },
+    {
+      "ru": "письмо",
+      "ko": "편지"
+    },
+    {
+      "ru": "адрес",
+      "ko": "주소"
+    },
+    {
+      "ru": "телефон",
+      "ko": "전화기, 전화번호"
+    },
+    {
+      "ru": "компьютер",
+      "ko": "컴퓨터"
+    },
+    {
+      "ru": "клавиатура",
+      "ko": "키보드"
+    },
+    {
+      "ru": "экран",
+      "ko": "화면"
+    },
+    {
+      "ru": "интернет",
+      "ko": "인터넷"
+    },
+    {
+      "ru": "страница",
+      "ko": "페이지"
+    },
+    {
+      "ru": "программа",
+      "ko": "프로그램"
+    },
+    {
+      "ru": "упражнение",
+      "ko": "연습문제, 연습"
+    },
+    {
+      "ru": "перевод",
+      "ko": "번역"
+    },
+    {
+      "ru": "словарь",
+      "ko": "사전"
+    },
+    {
+      "ru": "грамматика",
+      "ko": "문법"
+    },
+    {
+      "ru": "алфавит",
+      "ko": "알파벳"
+    },
+    {
+      "ru": "произношение",
+      "ko": "발음"
+    },
+    {
+      "ru": "предложение",
+      "ko": "문장, 제안"
+    },
+    {
+      "ru": "разговор",
+      "ko": "대화"
+    },
+    {
+      "ru": "встреча",
+      "ko": "만남, 회의"
+    },
+    {
+      "ru": "праздник",
+      "ko": "명절, 축제"
+    },
+    {
+      "ru": "подарок",
+      "ko": "선물"
+    },
+    {
+      "ru": "магазин",
+      "ko": "가게"
+    },
+    {
+      "ru": "аптека",
+      "ko": "약국"
+    },
+    {
+      "ru": "больница",
+      "ko": "병원"
+    },
+    {
+      "ru": "остановка",
+      "ko": "정류장"
+    },
+    {
+      "ru": "автобус",
+      "ko": "버스"
+    },
+    {
+      "ru": "машина",
+      "ko": "자동차"
+    },
+    {
+      "ru": "поезд",
+      "ko": "기차"
+    },
+    {
+      "ru": "вокзал",
+      "ko": "기차역"
+    },
+    {
+      "ru": "аэропорт",
+      "ko": "공항"
+    },
+    {
+      "ru": "билет",
+      "ko": "표, 티켓"
+    },
+    {
+      "ru": "дорога",
+      "ko": "길, 도로"
+    },
+    {
+      "ru": "комната",
+      "ko": "방"
+    },
+    {
+      "ru": "квартира",
+      "ko": "아파트, 주거 공간"
+    },
+    {
+      "ru": "кухня",
+      "ko": "부엌"
+    },
+    {
+      "ru": "ванная",
+      "ko": "욕실"
+    },
+    {
+      "ru": "кровать",
+      "ko": "침대"
+    },
+    {
+      "ru": "зеркало",
+      "ko": "거울"
+    },
+    {
+      "ru": "одежда",
+      "ko": "옷"
+    },
+    {
+      "ru": "рубашка",
+      "ko": "셔츠"
+    },
+    {
+      "ru": "куртка",
+      "ko": "재킷"
+    },
+    {
+      "ru": "ботинки",
+      "ko": "부츠, 신발"
+    },
+    {
+      "ru": "продукты",
+      "ko": "식료품"
+    },
+    {
+      "ru": "молоко",
+      "ko": "우유"
+    },
+    {
+      "ru": "картошка",
+      "ko": "감자"
+    },
+    {
+      "ru": "морковь",
+      "ko": "당근"
+    },
+    {
+      "ru": "яблоко",
+      "ko": "사과"
+    },
+    {
+      "ru": "апельсин",
+      "ko": "오렌지"
+    },
+    {
+      "ru": "шоколад",
+      "ko": "초콜릿"
+    },
+    {
+      "ru": "мороженое",
+      "ko": "아이스크림"
+    },
+    {
+      "ru": "завтрак",
+      "ko": "아침 식사"
+    },
+    {
+      "ru": "обед",
+      "ko": "점심 식사"
+    },
+    {
+      "ru": "ужин",
+      "ko": "저녁 식사"
+    },
+    {
+      "ru": "погода",
+      "ko": "날씨"
+    },
+    {
+      "ru": "температура",
+      "ko": "온도"
+    },
+    {
+      "ru": "облако",
+      "ko": "구름"
+    },
+    {
+      "ru": "природа",
+      "ko": "자연"
+    },
+    {
+      "ru": "животное",
+      "ko": "동물"
+    },
+    {
+      "ru": "собака",
+      "ko": "개"
+    },
+    {
+      "ru": "кошка",
+      "ko": "고양이"
+    },
+    {
+      "ru": "птица",
+      "ko": "새"
+    },
+    {
+      "ru": "медведь",
+      "ko": "곰"
+    },
+    {
+      "ru": "лошадь",
+      "ko": "말"
+    },
+    {
+      "ru": "настроение",
+      "ko": "기분"
+    },
+    {
+      "ru": "радость",
+      "ko": "기쁨"
+    },
+    {
+      "ru": "грусть",
+      "ko": "슬픔"
+    },
+    {
+      "ru": "усталость",
+      "ko": "피로"
+    },
+    {
+      "ru": "здоровье",
+      "ko": "건강"
+    },
+    {
+      "ru": "болезнь",
+      "ko": "병, 질병"
+    },
+    {
+      "ru": "лекарство",
+      "ko": "약"
+    },
+    {
+      "ru": "помощь",
+      "ko": "도움"
+    },
+    {
+      "ru": "внимание",
+      "ko": "주의, 관심"
+    },
+    {
+      "ru": "желание",
+      "ko": "바람, 욕구"
+    },
+    {
+      "ru": "решение",
+      "ko": "결정, 해결"
+    },
+    {
+      "ru": "результат",
+      "ko": "결과"
+    },
+    {
+      "ru": "путешествие",
+      "ko": "여행"
+    }
+  ],
+  "sentencesA": [
+    {
+      "ru": "Я читаю книгу.",
+      "ko": "나는 책을 읽는다."
+    },
+    {
+      "ru": "Он пишет письмо.",
+      "ko": "그는 편지를 쓴다."
+    },
+    {
+      "ru": "Она пьёт чай.",
+      "ko": "그녀는 차를 마신다."
+    },
+    {
+      "ru": "Мы учим русский язык.",
+      "ko": "우리는 러시아어를 배운다."
+    },
+    {
+      "ru": "Ты хорошо говоришь.",
+      "ko": "너는 말을 잘한다."
+    },
+    {
+      "ru": "Они живут в Москве.",
+      "ko": "그들은 모스크바에 산다."
+    },
+    {
+      "ru": "Я люблю музыку.",
+      "ko": "나는 음악을 좋아한다."
+    },
+    {
+      "ru": "Мама готовит ужин.",
+      "ko": "엄마는 저녁을 준비한다."
+    },
+    {
+      "ru": "Папа смотрит фильм.",
+      "ko": "아빠는 영화를 본다."
+    },
+    {
+      "ru": "Друг ждёт меня.",
+      "ko": "친구가 나를 기다린다."
+    },
+    {
+      "ru": "Студент идёт в университет.",
+      "ko": "학생은 대학교에 간다."
+    },
+    {
+      "ru": "Учитель объясняет урок.",
+      "ko": "선생님은 수업을 설명한다."
+    },
+    {
+      "ru": "Девочка рисует дом.",
+      "ko": "여자아이는 집을 그린다."
+    },
+    {
+      "ru": "Мальчик играет в футбол.",
+      "ko": "남자아이는 축구를 한다."
+    },
+    {
+      "ru": "Собака спит на полу.",
+      "ko": "개가 바닥에서 잔다."
+    },
+    {
+      "ru": "Кошка сидит у окна.",
+      "ko": "고양이가 창가에 앉아 있다."
+    },
+    {
+      "ru": "На столе лежит книга.",
+      "ko": "책상 위에 책이 놓여 있다."
+    },
+    {
+      "ru": "В комнате стоит стул.",
+      "ko": "방 안에 의자가 있다."
+    },
+    {
+      "ru": "У меня есть брат.",
+      "ko": "나에게는 남자 형제가 있다."
+    },
+    {
+      "ru": "У неё есть сестра.",
+      "ko": "그녀에게는 자매가 있다."
+    },
+    {
+      "ru": "Сегодня хорошая погода.",
+      "ko": "오늘 날씨가 좋다."
+    },
+    {
+      "ru": "Завтра будет урок.",
+      "ko": "내일 수업이 있을 것이다."
+    },
+    {
+      "ru": "Вчера был дождь.",
+      "ko": "어제 비가 왔다."
+    },
+    {
+      "ru": "Сейчас я дома.",
+      "ko": "지금 나는 집에 있다."
+    },
+    {
+      "ru": "Летом мы отдыхаем.",
+      "ko": "여름에 우리는 쉰다."
+    },
+    {
+      "ru": "Зимой идёт снег.",
+      "ko": "겨울에는 눈이 온다."
+    },
+    {
+      "ru": "Весной тепло.",
+      "ko": "봄에는 따뜻하다."
+    },
+    {
+      "ru": "Осенью часто идёт дождь.",
+      "ko": "가을에는 비가 자주 온다."
+    },
+    {
+      "ru": "Я ем хлеб и сыр.",
+      "ko": "나는 빵과 치즈를 먹는다."
+    },
+    {
+      "ru": "Он покупает молоко.",
+      "ko": "그는 우유를 산다."
+    },
+    {
+      "ru": "Она любит яблоки.",
+      "ko": "그녀는 사과를 좋아한다."
+    },
+    {
+      "ru": "Мы пьём воду.",
+      "ko": "우리는 물을 마신다."
+    },
+    {
+      "ru": "Ты хочешь кофе?",
+      "ko": "너는 커피를 원하니?"
+    },
+    {
+      "ru": "Я не ем мясо.",
+      "ko": "나는 고기를 먹지 않는다."
+    },
+    {
+      "ru": "Он любит рыбу.",
+      "ko": "그는 생선을 좋아한다."
+    },
+    {
+      "ru": "На кухне стоит стол.",
+      "ko": "부엌에 식탁이 있다."
+    },
+    {
+      "ru": "В холодильнике есть сок.",
+      "ko": "냉장고에 주스가 있다."
+    },
+    {
+      "ru": "Я завтракаю в семь часов.",
+      "ko": "나는 7시에 아침을 먹는다."
+    },
+    {
+      "ru": "Мы обедаем вместе.",
+      "ko": "우리는 함께 점심을 먹는다."
+    },
+    {
+      "ru": "Они ужинают дома.",
+      "ko": "그들은 집에서 저녁을 먹는다."
+    },
+    {
+      "ru": "Я иду в магазин.",
+      "ko": "나는 가게에 간다."
+    },
+    {
+      "ru": "Он едет на автобусе.",
+      "ko": "그는 버스를 타고 간다."
+    },
+    {
+      "ru": "Она ждёт поезд.",
+      "ko": "그녀는 기차를 기다린다."
+    },
+    {
+      "ru": "Мы идём в парк.",
+      "ko": "우리는 공원에 간다."
+    },
+    {
+      "ru": "Ты знаешь этот город?",
+      "ko": "너는 이 도시를 아니?"
+    },
+    {
+      "ru": "Машина стоит у дома.",
+      "ko": "자동차가 집 근처에 서 있다."
+    },
+    {
+      "ru": "Автобус идёт быстро.",
+      "ko": "버스가 빠르게 간다."
+    },
+    {
+      "ru": "Метро работает до ночи.",
+      "ko": "지하철은 밤까지 운행한다."
+    },
+    {
+      "ru": "Я покупаю билет.",
+      "ko": "나는 표를 산다."
+    },
+    {
+      "ru": "Вокзал находится рядом.",
+      "ko": "기차역은 근처에 있다."
+    },
+    {
+      "ru": "Я слушаю музыку.",
+      "ko": "나는 음악을 듣는다."
+    },
+    {
+      "ru": "Он смотрит новости.",
+      "ko": "그는 뉴스를 본다."
+    },
+    {
+      "ru": "Она читает газету.",
+      "ko": "그녀는 신문을 읽는다."
+    },
+    {
+      "ru": "Мы пишем текст.",
+      "ko": "우리는 글을 쓴다."
+    },
+    {
+      "ru": "Ты делаешь упражнение.",
+      "ko": "너는 연습문제를 한다."
+    },
+    {
+      "ru": "Я открываю словарь.",
+      "ko": "나는 사전을 연다."
+    },
+    {
+      "ru": "Студенты учат грамматику.",
+      "ko": "학생들은 문법을 배운다."
+    },
+    {
+      "ru": "Это новое слово.",
+      "ko": "이것은 새로운 단어이다."
+    },
+    {
+      "ru": "Эта фраза простая.",
+      "ko": "이 구절은 쉽다."
+    },
+    {
+      "ru": "Этот текст короткий.",
+      "ko": "이 글은 짧다."
+    },
+    {
+      "ru": "Я понимаю вопрос.",
+      "ko": "나는 질문을 이해한다."
+    },
+    {
+      "ru": "Он знает ответ.",
+      "ko": "그는 답을 안다."
+    },
+    {
+      "ru": "Она делает ошибку.",
+      "ko": "그녀는 실수를 한다."
+    },
+    {
+      "ru": "Мы исправляем ошибку.",
+      "ko": "우리는 실수를 고친다."
+    },
+    {
+      "ru": "Учитель задаёт вопрос.",
+      "ko": "선생님이 질문을 한다."
+    },
+    {
+      "ru": "Студент отвечает правильно.",
+      "ko": "학생이 올바르게 대답한다."
+    },
+    {
+      "ru": "Я повторяю слово.",
+      "ko": "나는 단어를 반복한다."
+    },
+    {
+      "ru": "Мы читаем вслух.",
+      "ko": "우리는 소리 내어 읽는다."
+    },
+    {
+      "ru": "Ты пишешь медленно.",
+      "ko": "너는 천천히 쓴다."
+    },
+    {
+      "ru": "Она говорит быстро.",
+      "ko": "그녀는 빠르게 말한다."
+    },
+    {
+      "ru": "Утром я пью чай.",
+      "ko": "아침에 나는 차를 마신다."
+    },
+    {
+      "ru": "Днём я учусь.",
+      "ko": "낮에 나는 공부한다."
+    },
+    {
+      "ru": "Вечером мы гуляем.",
+      "ko": "저녁에 우리는 산책한다."
+    },
+    {
+      "ru": "Ночью город тихий.",
+      "ko": "밤에는 도시가 조용하다."
+    },
+    {
+      "ru": "Сегодня я занят.",
+      "ko": "오늘 나는 바쁘다."
+    },
+    {
+      "ru": "Завтра я свободен.",
+      "ko": "내일 나는 시간이 있다."
+    },
+    {
+      "ru": "Она очень рада.",
+      "ko": "그녀는 매우 기쁘다."
+    },
+    {
+      "ru": "Он немного устал.",
+      "ko": "그는 조금 피곤하다."
+    },
+    {
+      "ru": "Мне холодно.",
+      "ko": "나는 춥다."
+    },
+    {
+      "ru": "Тебе жарко?",
+      "ko": "너는 덥니?"
+    },
+    {
+      "ru": "Мне нравится эта песня.",
+      "ko": "나는 이 노래가 마음에 든다."
+    },
+    {
+      "ru": "Ему нравится спорт.",
+      "ko": "그는 스포츠를 좋아한다."
+    },
+    {
+      "ru": "Ей нравится русский язык.",
+      "ko": "그녀는 러시아어를 좋아한다."
+    },
+    {
+      "ru": "Нам нужен отдых.",
+      "ko": "우리에게는 휴식이 필요하다."
+    },
+    {
+      "ru": "Вам нужна помощь?",
+      "ko": "당신에게 도움이 필요합니까?"
+    },
+    {
+      "ru": "Я хочу спать.",
+      "ko": "나는 자고 싶다."
+    },
+    {
+      "ru": "Он хочет есть.",
+      "ko": "그는 먹고 싶어 한다."
+    },
+    {
+      "ru": "Она может читать по-русски.",
+      "ko": "그녀는 러시아어로 읽을 수 있다."
+    },
+    {
+      "ru": "Мы можем говорить вместе.",
+      "ko": "우리는 함께 말할 수 있다."
+    },
+    {
+      "ru": "Ты должен учиться каждый день.",
+      "ko": "너는 매일 공부해야 한다."
+    },
+    {
+      "ru": "Я был в музее.",
+      "ko": "나는 박물관에 있었다."
+    },
+    {
+      "ru": "Она была в театре.",
+      "ko": "그녀는 극장에 있었다."
+    },
+    {
+      "ru": "Мы были в кафе.",
+      "ko": "우리는 카페에 있었다."
+    },
+    {
+      "ru": "Они были в школе.",
+      "ko": "그들은 학교에 있었다."
+    },
+    {
+      "ru": "Я видел этот фильм.",
+      "ko": "나는 이 영화를 보았다."
+    },
+    {
+      "ru": "Она читала эту книгу.",
+      "ko": "그녀는 이 책을 읽었다."
+    },
+    {
+      "ru": "Мы говорили о семье.",
+      "ko": "우리는 가족에 대해 이야기했다."
+    },
+    {
+      "ru": "Он работал весь день.",
+      "ko": "그는 하루 종일 일했다."
+    },
+    {
+      "ru": "Я учился дома.",
+      "ko": "나는 집에서 공부했다."
+    },
+    {
+      "ru": "Мы хорошо провели время.",
+      "ko": "우리는 좋은 시간을 보냈다."
+    }
+  ],
+  "sentencesB": [
+    {
+      "ru": "Александр читает книгу.",
+      "ko": "알렉산드르가 책을 읽는다."
+    },
+    {
+      "ru": "Саша пишет письмо.",
+      "ko": "사샤가 편지를 쓴다."
+    },
+    {
+      "ru": "Мария пьёт чай.",
+      "ko": "마리야가 차를 마신다."
+    },
+    {
+      "ru": "Маша учит новые слова.",
+      "ko": "마샤가 새 단어들을 배운다."
+    },
+    {
+      "ru": "Иван идёт в школу.",
+      "ko": "이반이 학교에 간다."
+    },
+    {
+      "ru": "Ваня играет в футбол.",
+      "ko": "바냐가 축구를 한다."
+    },
+    {
+      "ru": "Анна слушает музыку.",
+      "ko": "안나가 음악을 듣는다."
+    },
+    {
+      "ru": "Аня рисует дом.",
+      "ko": "아냐가 집을 그린다."
+    },
+    {
+      "ru": "Дмитрий смотрит фильм.",
+      "ko": "드미트리가 영화를 본다."
+    },
+    {
+      "ru": "Дима покупает хлеб.",
+      "ko": "디마가 빵을 산다."
+    },
+    {
+      "ru": "Елена готовит ужин.",
+      "ko": "옐레나가 저녁을 준비한다."
+    },
+    {
+      "ru": "Лена открывает окно.",
+      "ko": "레나가 창문을 연다."
+    },
+    {
+      "ru": "Сергей ждёт автобус.",
+      "ko": "세르게이가 버스를 기다린다."
+    },
+    {
+      "ru": "Серёжа читает газету.",
+      "ko": "세료자가 신문을 읽는다."
+    },
+    {
+      "ru": "Ольга работает дома.",
+      "ko": "올가가 집에서 일한다."
+    },
+    {
+      "ru": "Оля идёт в парк.",
+      "ko": "올랴가 공원에 간다."
+    },
+    {
+      "ru": "Павел пишет текст.",
+      "ko": "파벨이 글을 쓴다."
+    },
+    {
+      "ru": "Паша знает ответ.",
+      "ko": "파샤가 답을 안다."
+    },
+    {
+      "ru": "Наталья учит грамматику.",
+      "ko": "나탈리야가 문법을 배운다."
+    },
+    {
+      "ru": "Наташа говорит по-русски.",
+      "ko": "나타샤가 러시아어로 말한다."
+    },
+    {
+      "ru": "Андрей едет на метро.",
+      "ko": "안드레이가 지하철을 타고 간다."
+    },
+    {
+      "ru": "Андрюша пьёт воду.",
+      "ko": "안드류샤가 물을 마신다."
+    },
+    {
+      "ru": "Екатерина читает журнал.",
+      "ko": "예카테리나가 잡지를 읽는다."
+    },
+    {
+      "ru": "Катя делает упражнение.",
+      "ko": "카탸가 연습문제를 한다."
+    },
+    {
+      "ru": "Николай живёт в Москве.",
+      "ko": "니콜라이가 모스크바에 산다."
+    },
+    {
+      "ru": "Коля любит спорт.",
+      "ko": "콜랴가 스포츠를 좋아한다."
+    },
+    {
+      "ru": "Татьяна покупает молоко.",
+      "ko": "타티야나가 우유를 산다."
+    },
+    {
+      "ru": "Таня ждёт подругу.",
+      "ko": "타냐가 여자 친구를 기다린다."
+    },
+    {
+      "ru": "Михаил играет на гитаре.",
+      "ko": "미하일이 기타를 친다."
+    },
+    {
+      "ru": "Миша учится в университете.",
+      "ko": "미샤가 대학교에서 공부한다."
+    },
+    {
+      "ru": "Студент читает короткий текст.",
+      "ko": "학생이 짧은 글을 읽는다."
+    },
+    {
+      "ru": "Учитель объясняет новое слово.",
+      "ko": "선생님이 새 단어를 설명한다."
+    },
+    {
+      "ru": "Девочка пишет в тетради.",
+      "ko": "여자아이가 공책에 쓴다."
+    },
+    {
+      "ru": "Мальчик сидит у окна.",
+      "ko": "남자아이가 창가에 앉아 있다."
+    },
+    {
+      "ru": "Мама готовит суп.",
+      "ko": "엄마가 수프를 만든다."
+    },
+    {
+      "ru": "Папа смотрит новости.",
+      "ko": "아빠가 뉴스를 본다."
+    },
+    {
+      "ru": "Брат играет в комнате.",
+      "ko": "남자 형제가 방에서 논다."
+    },
+    {
+      "ru": "Сестра читает книгу.",
+      "ko": "여자 형제가 책을 읽는다."
+    },
+    {
+      "ru": "Дедушка пьёт кофе.",
+      "ko": "할아버지가 커피를 마신다."
+    },
+    {
+      "ru": "Бабушка смотрит телевизор.",
+      "ko": "할머니가 텔레비전을 본다."
+    },
+    {
+      "ru": "Друг ждёт меня у дома.",
+      "ko": "친구가 집 근처에서 나를 기다린다."
+    },
+    {
+      "ru": "Подруга звонит вечером.",
+      "ko": "여자 친구가 저녁에 전화한다."
+    },
+    {
+      "ru": "Сосед живёт рядом.",
+      "ko": "이웃이 근처에 산다."
+    },
+    {
+      "ru": "Врач работает в больнице.",
+      "ko": "의사가 병원에서 일한다."
+    },
+    {
+      "ru": "Продавец стоит в магазине.",
+      "ko": "판매원이 가게에 서 있다."
+    },
+    {
+      "ru": "Турист идёт в музей.",
+      "ko": "관광객이 박물관에 간다."
+    },
+    {
+      "ru": "Дети играют во дворе.",
+      "ko": "아이들이 마당에서 논다."
+    },
+    {
+      "ru": "Студенты говорят о фильме.",
+      "ko": "학생들이 영화에 대해 이야기한다."
+    },
+    {
+      "ru": "Родители едут домой.",
+      "ko": "부모님이 집으로 간다."
+    },
+    {
+      "ru": "Люди идут по улице.",
+      "ko": "사람들이 거리를 따라 걷는다."
+    },
+    {
+      "ru": "Кошка спит на диване.",
+      "ko": "고양이가 소파에서 잔다."
+    },
+    {
+      "ru": "Собака бежит по парку.",
+      "ko": "개가 공원을 따라 달린다."
+    },
+    {
+      "ru": "Птица сидит на дереве.",
+      "ko": "새가 나무 위에 앉아 있다."
+    },
+    {
+      "ru": "Машина стоит у школы.",
+      "ko": "자동차가 학교 근처에 서 있다."
+    },
+    {
+      "ru": "Автобус идёт быстро.",
+      "ko": "버스가 빠르게 간다."
+    },
+    {
+      "ru": "Поезд приходит утром.",
+      "ko": "기차가 아침에 도착한다."
+    },
+    {
+      "ru": "Метро работает каждый день.",
+      "ko": "지하철은 매일 운행한다."
+    },
+    {
+      "ru": "Телефон лежит на столе.",
+      "ko": "전화기가 책상 위에 놓여 있다."
+    },
+    {
+      "ru": "Книга лежит в сумке.",
+      "ko": "책이 가방 안에 있다."
+    },
+    {
+      "ru": "Ручка лежит рядом.",
+      "ko": "펜이 옆에 놓여 있다."
+    },
+    {
+      "ru": "На столе стоит лампа.",
+      "ko": "책상 위에 램프가 있다."
+    },
+    {
+      "ru": "В комнате открыто окно.",
+      "ko": "방 안의 창문이 열려 있다."
+    },
+    {
+      "ru": "На кухне пахнет хлебом.",
+      "ko": "부엌에서 빵 냄새가 난다."
+    },
+    {
+      "ru": "В холодильнике есть молоко.",
+      "ko": "냉장고에 우유가 있다."
+    },
+    {
+      "ru": "В саду растут цветы.",
+      "ko": "정원에 꽃들이 자란다."
+    },
+    {
+      "ru": "В парке гуляют люди.",
+      "ko": "공원에서 사람들이 산책한다."
+    },
+    {
+      "ru": "В школе начинается урок.",
+      "ko": "학교에서 수업이 시작된다."
+    },
+    {
+      "ru": "В университете много студентов.",
+      "ko": "대학교에는 학생들이 많다."
+    },
+    {
+      "ru": "В городе много машин.",
+      "ko": "도시에는 자동차가 많다."
+    },
+    {
+      "ru": "На улице идёт дождь.",
+      "ko": "거리에는 비가 내리고 있다."
+    },
+    {
+      "ru": "Сегодня хорошая погода.",
+      "ko": "오늘은 날씨가 좋다."
+    },
+    {
+      "ru": "Завтра будет урок.",
+      "ko": "내일 수업이 있을 것이다."
+    },
+    {
+      "ru": "Утром начинается работа.",
+      "ko": "아침에 일이 시작된다."
+    },
+    {
+      "ru": "Вечером открывается кафе.",
+      "ko": "저녁에 카페가 열린다."
+    },
+    {
+      "ru": "Ночью город тихий.",
+      "ko": "밤에는 도시가 조용하다."
+    },
+    {
+      "ru": "Зимой часто идёт снег.",
+      "ko": "겨울에는 눈이 자주 온다."
+    },
+    {
+      "ru": "Летом дети отдыхают.",
+      "ko": "여름에 아이들이 쉰다."
+    },
+    {
+      "ru": "Весной тепло и светло.",
+      "ko": "봄에는 따뜻하고 밝다."
+    },
+    {
+      "ru": "Осенью часто идёт дождь.",
+      "ko": "가을에는 비가 자주 온다."
+    },
+    {
+      "ru": "На небе светит солнце.",
+      "ko": "하늘에서 태양이 빛난다."
+    },
+    {
+      "ru": "Маленький мальчик смеётся.",
+      "ko": "어린 남자아이가 웃는다."
+    },
+    {
+      "ru": "Молодая женщина читает.",
+      "ko": "젊은 여자가 책을 읽는다."
+    },
+    {
+      "ru": "Старый дом стоит у реки.",
+      "ko": "오래된 집이 강가에 서 있다."
+    },
+    {
+      "ru": "Новый магазин открыт сегодня.",
+      "ko": "새 가게가 오늘 열려 있다."
+    },
+    {
+      "ru": "Русский язык очень красивый.",
+      "ko": "러시아어는 매우 아름답다."
+    },
+    {
+      "ru": "Этот текст простой.",
+      "ko": "이 글은 쉽다."
+    },
+    {
+      "ru": "Это слово новое.",
+      "ko": "이 단어는 새롭다."
+    },
+    {
+      "ru": "Эта книга интересная.",
+      "ko": "이 책은 흥미롭다."
+    },
+    {
+      "ru": "Этот город большой.",
+      "ko": "이 도시는 크다."
+    },
+    {
+      "ru": "Эта улица длинная.",
+      "ko": "이 거리는 길다."
+    },
+    {
+      "ru": "У студента есть словарь.",
+      "ko": "학생에게는 사전이 있다."
+    },
+    {
+      "ru": "У девочки есть кошка.",
+      "ko": "여자아이에게는 고양이가 있다."
+    },
+    {
+      "ru": "У мальчика есть мяч.",
+      "ko": "남자아이에게는 공이 있다."
+    },
+    {
+      "ru": "У учителя есть книга.",
+      "ko": "선생님에게는 책이 있다."
+    },
+    {
+      "ru": "У врача есть телефон.",
+      "ko": "의사에게는 전화기가 있다."
+    },
+    {
+      "ru": "У бабушки есть сад.",
+      "ko": "할머니에게는 정원이 있다."
+    },
+    {
+      "ru": "У друга есть билет.",
+      "ko": "친구에게는 표가 있다."
+    },
+    {
+      "ru": "У туриста есть карта.",
+      "ko": "관광객에게는 지도가 있다."
+    },
+    {
+      "ru": "У ребёнка есть игрушка.",
+      "ko": "아이에게는 장난감이 있다."
+    },
+    {
+      "ru": "У семьи есть квартира.",
+      "ko": "가족에게는 아파트가 있다."
+    }
+  ],
+  "longTexts": []
+};
+
+    const KEY_ROWS = [
+      [
+        ['ё','`'], ['й','ㅂ'], ['ц','ㅈ'], ['у','ㄷ'], ['к','ㄱ'], ['е','ㅅ'], ['н','ㅛ'], ['г','ㅕ'], ['ш','ㅑ'], ['щ','ㅐ'], ['з','ㅔ'], ['х','['], ['ъ',']']
+      ],
+      [
+        ['ф','ㅁ'], ['ы','ㄴ'], ['в','ㅇ'], ['а','ㄹ'], ['п','ㅎ'], ['р','ㅗ'], ['о','ㅓ'], ['л','ㅏ'], ['д','ㅣ'], ['ж',';'], ['э',"'"]
+      ],
+      [
+        ['я','ㅋ'], ['ч','ㅌ'], ['с','ㅊ'], ['м','ㅍ'], ['и','ㅠ'], ['т','ㅜ'], ['ь','ㅡ'], ['б',','], ['ю','.'], ['.','/']
+      ],
+      [
+        [' ','Space']
+      ]
+    ];
+
+    const EN_TO_RU = {
+      '`':'ё','q':'й','w':'ц','e':'у','r':'к','t':'е','y':'н','u':'г','i':'ш','o':'щ','p':'з','[':'х',']':'ъ',
+      'a':'ф','s':'ы','d':'в','f':'а','g':'п','h':'р','j':'о','k':'л','l':'д',';':'ж',"'":'э',
+      'z':'я','x':'ч','c':'с','v':'м','b':'и','n':'т','m':'ь',',':'б','.':'ю','/':'.'
+    };
+    const SHIFT_TO_RU = Object.fromEntries(Object.entries(EN_TO_RU).map(([k,v]) => [k, v.toUpperCase()]));
+    SHIFT_TO_RU['`'] = 'Ё';
+
+    const LEFT_KEYS = ['ё','й','ц','у','к','е','ф','ы','в','а','п','я','ч','с','м'];
+    const RIGHT_KEYS = ['н','г','ш','щ','з','х','ъ','р','о','л','д','ж','э','и','т','ь','б','ю'];
+    const SETTINGS = { bgm:false, sfx:true, fullscreen:false, keySound:'갈축', dark:false };
+
+    let historyStack = ['home'];
+    let currentScreen = 'home';
+    let session = null;
+    let startedAt = null;
+    let committedMistakes = 0;
+    let completedCount = 0;
+    let timer = null;
+    let loginName = '';
+
+    const $ = (id) => document.getElementById(id);
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function sample(array, count) {
+      return shuffle(array).slice(0, count);
+    }
+
+    function showScreen(id, push = true) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $(id).classList.add('active');
+      if (push && currentScreen !== id) historyStack.push(id);
+      currentScreen = id;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      showScreen('home');
+      historyStack = ['home'];
+    }
+
+    function goBack() {
+      if (historyStack.length <= 1) return goHome();
+      historyStack.pop();
+      const prev = historyStack[historyStack.length - 1] || 'home';
+      showScreen(prev, false);
+    }
+
+    function openModal(title, html) {
+      $('modalTitle').textContent = title;
+      $('modalBody').innerHTML = html;
+      $('modal').classList.add('active');
+    }
+
+    function closeModal() {
+      $('modal').classList.remove('active');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modal') closeModal();
+    }
+
+    function toast(message) {
+      const el = $('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 1700);
+    }
+
+    function openInfo() {
+      openModal('사이트 소개', `
+        <p style="line-height:1.8;color:var(--muted);margin-top:0">
+          이 웹페이지는 웹 환경에서 러시아어 입력 실력을 키우기 위한 자판 연습 프로토타입입니다.
+          키릴 문자 연습, 단어 연습, 문장 연습으로 난이도를 올리는 구조이며, 추후 이미지와 애니메이션을 입혀 완성형 UI로 발전시킬 수 있습니다.
+        </p>
+        <div class="modal-grid">
+          <div class="choice"><strong>키릴 문자</strong><span>러시아어의 기초인 키릴 문자 입력 연습</span></div>
+          <div class="choice"><strong>단어</strong><span>뜻을 보고 러시아어 단어 입력</span></div>
+          <div class="choice"><strong>문장</strong><span>단문과 장문 입력 연습</span></div>
+          <div class="choice"><strong>통계</strong><span>실시간 타율, 정확도, 오타 수 표시</span></div>
+        </div>
+      `);
+    }
+
+    function openLogin() {
+      openModal('닉네임 설정', `
+        <p style="color:var(--muted);line-height:1.7">회원 기능은 아직 연결하지 않은 상태입니다. 이름을 입력하면 메인 화면 표시만 바뀝니다.</p>
+        <input id="fakeName" class="typing-input" style="min-height:52px;font-size:18px" placeholder="예: 민수" />
+        <div style="margin-top:12px;display:flex;gap:10px;justify-content:flex-end">
+          <button class="big-btn secondary" onclick="closeModal()">취소</button>
+          <button class="big-btn" onclick="fakeLogin()">닉네임 적용</button>
+        </div>
+      `);
+    }
+
+    function fakeLogin() {
+      const name = $('fakeName').value.trim() || '사용자';
+      loginName = name;
+      $('loginLabel').textContent = `${name}님 환영합니다`;
+      closeModal();
+      toast('닉네임이 적용되었습니다.');
+    }
+
+    function openSettings() {
+      openModal('환경설정', `
+        <div class="settings-grid">
+          ${settingSwitch('전체화면', 'fullscreen')}
+          ${settingSwitch('BGM', 'bgm')}
+          ${settingSwitch('효과음', 'sfx')}
+          ${settingSwitch('다크 모드', 'dark')}
+          <div class="setting-row">
+            <div><strong>키보드 타건음</strong><br><span style="color:var(--muted);font-size:13px">현재는 시각 옵션이며, 실제 사운드 파일은 추후 연결 가능합니다.</span></div>
+            <select class="select" onchange="SETTINGS.keySound=this.value; toast('타건음: '+this.value)">
+              ${['청축','갈축','적축','저소음'].map(v => `<option ${SETTINGS.keySound===v?'selected':''}>${v}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `);
+    }
+
+    function settingSwitch(label, key) {
+      return `
+        <div class="setting-row">
+          <div><strong>${label}</strong><br><span style="color:var(--muted);font-size:13px">${key === 'fullscreen' ? '브라우저 권한에 따라 작동합니다.' : '프로토타입 설정값으로 저장됩니다.'}</span></div>
+          <button class="switch ${SETTINGS[key] ? 'on' : ''}" onclick="toggleSetting('${key}', this)"><i></i></button>
+        </div>`;
+    }
+
+    async function toggleSetting(key, el) {
+      SETTINGS[key] = !SETTINGS[key];
+      el.classList.toggle('on', SETTINGS[key]);
+      if (key === 'dark') document.body.classList.toggle('dark', SETTINGS.dark);
+      if (key === 'fullscreen') {
+        try {
+          if (SETTINGS.fullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen();
+          if (!SETTINGS.fullscreen && document.fullscreenElement) await document.exitFullscreen();
+        } catch (e) {
+          toast('전체화면 전환을 브라우저가 차단했습니다.');
+        }
+      }
+      toast(`${key} 설정이 변경되었습니다.`);
+    }
+
+    function openCyrillicChoice() {
+      openModal('키릴 문자 연습 선택', `
+        <div class="modal-grid">
+          <button class="choice" onclick="startCyrillicPractice('left')"><strong>왼손 키릴 문자</strong><span>왼손으로 작성하는 키릴 문자 연습입니다.</span></button>
+          <button class="choice" onclick="startCyrillicPractice('right')"><strong>오른손 키릴 문자</strong><span>오른손으로 작성하는 키릴 문자 연습입니다.</span></button>
+          <button class="choice" onclick="startCyrillicPractice('both')"><strong>양손 키릴 문자</strong><span>양손으로 하는 키릴 문자 연습입니다.</span></button>
+        </div>
+      `);
+    }
+
+    function openSentenceChoice() {
+      openModal('문장 연습 선택', `
+        <div class="modal-grid">
+          <button class="choice" onclick="startShortSentencePractice()"><strong>단문 연습</strong><span>일상에서 사용하는 러시아어 단문 연습하기</span></button>
+          <button class="choice" onclick="openLongSelect()"><strong>장문 연습</strong><span>러시아의 시, 소설, 노래로 장문 연습하기</span></button>
+        </div>
+      `);
+    }
+
+    function buildBalancedCharQuestions(pool, count = 50) {
+      const base = shuffle([...pool]);
+      const expanded = [];
+      let cursor = 0;
+      while (expanded.length < count) {
+        if (cursor % base.length === 0) {
+          const fresh = shuffle([...pool]);
+          base.splice(0, base.length, ...fresh);
+        }
+        let ru = base[cursor % base.length];
+        const prev = expanded[expanded.length - 1];
+        if (prev && prev.ru === ru && pool.length > 1) {
+          const swapIndex = base.findIndex((candidate, idx) => idx >= cursor % base.length && candidate !== ru);
+          if (swapIndex !== -1) {
+            [base[cursor % base.length], base[swapIndex]] = [base[swapIndex], base[cursor % base.length]];
+            ru = base[cursor % base.length];
+          } else {
+            ru = shuffle(pool.filter(candidate => candidate !== ru))[0];
+          }
+        }
+        const key = KEY_ROWS.flat().find(k => k[0] === ru);
+        expanded.push({ ru, ko: key ? `한글 키: ${key[1]}` : '키릴 문자' });
+        cursor += 1;
+      }
+      return expanded;
+    }
+
+    function startCyrillicPractice(type) {
+      closeModal();
+      const pool = type === 'left' ? LEFT_KEYS : type === 'right' ? RIGHT_KEYS : [...LEFT_KEYS, ...RIGHT_KEYS];
+      const title = type === 'left' ? '왼손 키릴 문자' : type === 'right' ? '오른손 키릴 문자' : '양손 키릴 문자';
+      const questions = buildBalancedCharQuestions(pool, 50);
+      startSession(title, questions, 'char');
+    }
+
+    function startWordPractice() {
+      const questions = shuffle([...sample(DATA.shortWords, 30), ...sample(DATA.longWords, 20)]);
+      startSession('러시아 단어 연습', questions, 'word');
+    }
+
+    function startShortSentencePractice() {
+      closeModal();
+      const questions = shuffle([...sample(DATA.sentencesA, 50), ...sample(DATA.sentencesB, 50)]);
+      startSession('러시아 단문 연습', questions, 'sentence');
+    }
+
+    function openLongSelect() {
+      closeModal();
+      const grid = $('longGrid');
+      grid.innerHTML = DATA.longTexts.map((item, idx) => `
+        <button class="menu-card" onclick="startLongPractice(${idx})">
+          <span class="tag">${item.author}</span>
+          <b>${item.title}</b>
+          <small>${item.ko.split('\\n')[0]}</small>
+        </button>
+      `).join('');
+      showScreen('longSelect');
+    }
+
+    function startLongPractice(index) {
+      const item = DATA.longTexts[index];
+      startSession(`장문 연습 · ${item.title}`, [{ ru: item.ru, ko: `${item.author} · ${item.title}\n${item.ko}` }], 'long');
+    }
+
+    function showGame() {
+      showScreen('gameScreen');
+    }
+
+    function startSession(label, questions, type) {
+      session = { label, questions, type, index: 0, totalTyped: 0, totalExpected: 0 };
+      startedAt = null;
+      committedMistakes = 0;
+      completedCount = 0;
+      $('typingInput').value = '';
+      $('resultLine').textContent = '';
+      $('targetText').classList.toggle('long', type === 'long');
+      renderKeyboard();
+      renderQuestion();
+      updateStats();
+      showScreen('practice');
+      setTimeout(() => $('typingInput').focus(), 50);
+      clearInterval(timer);
+      timer = setInterval(updateStats, 500);
+    }
+
+    function renderQuestion() {
+      const q = session.questions[session.index];
+      $('modeLabel').textContent = session.label;
+      $('counterLabel').textContent = `${session.index + 1} / ${session.questions.length}`;
+      $('targetKo').textContent = q.ko || '';
+      $('typingInput').value = '';
+      renderTarget('');
+      renderMiniList();
+      $('progressFill').style.width = `${(session.index / session.questions.length) * 100}%`;
+      $('resultLine').textContent = '';
+      $('resultLine').className = 'result-line';
+    }
+
+    function renderTarget(input) {
+      const q = session.questions[session.index];
+      const target = q.ru;
+      let html = '';
+      for (let i = 0; i < target.length; i++) {
+        const expected = target[i];
+        const actual = input[i];
+        let cls = 'pending';
+        if (actual != null) cls = actual === expected ? 'correct' : 'wrong';
+        if (i === input.length) cls += ' current';
+        html += `<span class="char ${cls}">${escapeHtml(expected)}</span>`;
+      }
+      if (input.length > target.length) {
+        for (let i = target.length; i < input.length; i++) {
+          html += `<span class="char wrong">${escapeHtml(input[i])}</span>`;
+        }
+      }
+      $('targetText').innerHTML = html || '&nbsp;';
+      highlightNextKey(target[input.length]);
+    }
+
+    function renderMiniList() {
+      const list = session.questions.slice(Math.max(0, session.index - 2), session.index + 7);
+      $('miniList').innerHTML = list.map((q, i) => {
+        const realIndex = Math.max(0, session.index - 2) + i;
+        return `<div class="mini-item ${realIndex === session.index ? 'active' : ''}">${realIndex + 1}. ${escapeHtml(q.ru.slice(0, 44))}${q.ru.length > 44 ? '…' : ''}</div>`;
+      }).join('');
+    }
+
+    function updateStats() {
+      if (!session) return;
+      const input = $('typingInput').value;
+      const target = session.questions[session.index]?.ru || '';
+      const liveMistakes = countMistakes(input, target);
+      const expectedDone = session.totalExpected + Math.min(input.length, target.length);
+      const mistakesDone = committedMistakes + liveMistakes;
+      const elapsedMin = startedAt ? Math.max((Date.now() - startedAt) / 60000, 1/60000) : 0;
+      const cpm = elapsedMin ? Math.round((session.totalTyped + input.length) / elapsedMin) : 0;
+      const accuracy = expectedDone ? Math.max(0, Math.round(((expectedDone - mistakesDone) / expectedDone) * 100)) : 100;
+      $('cpm').textContent = cpm;
+      $('accuracy').textContent = `${accuracy}%`;
+      $('mistakes').textContent = mistakesDone;
+      $('completed').textContent = completedCount;
+    }
+
+    function countMistakes(input, target) {
+      let count = 0;
+      const max = Math.max(input.length, Math.min(input.length, target.length));
+      for (let i = 0; i < input.length; i++) {
+        if (input[i] !== target[i]) count++;
+      }
+      return count;
+    }
+
+    function submitAnswer() {
+      const input = $('typingInput').value;
+      const target = session.questions[session.index].ru;
+      const mistakes = countMistakes(input, target);
+      committedMistakes += mistakes;
+      session.totalTyped += input.length;
+      session.totalExpected += target.length;
+      completedCount++;
+
+      if (mistakes === 0 && input === target) {
+        $('resultLine').textContent = '정답입니다. 다음 문제로 이동합니다.';
+        $('resultLine').className = 'result-line good';
+      } else {
+        $('resultLine').textContent = `오타 ${mistakes}개가 반영되었습니다. 다음 문제로 이동합니다.`;
+        $('resultLine').className = 'result-line bad';
+      }
+
+      if (session.index < session.questions.length - 1) {
+        session.index++;
+        setTimeout(renderQuestion, 220);
+      } else {
+        finishSession();
+      }
+      updateStats();
+    }
+
+    function finishSession() {
+      $('progressFill').style.width = '100%';
+      const elapsed = startedAt ? Math.max((Date.now() - startedAt) / 1000, 1) : 1;
+      const cpm = Math.round(session.totalTyped / (elapsed / 60));
+      const acc = session.totalExpected ? Math.max(0, Math.round(((session.totalExpected - committedMistakes) / session.totalExpected) * 100)) : 100;
+      openModal('연습 완료', `
+        <p style="color:var(--muted);line-height:1.7">수고하셨습니다. 이번 연습 결과입니다.</p>
+        <div class="modal-grid">
+          <div class="stat"><span>완료 문제</span><b>${completedCount}</b></div>
+          <div class="stat"><span>평균 타율</span><b>${cpm}</b></div>
+          <div class="stat"><span>정확도</span><b>${acc}%</b></div>
+          <div class="stat"><span>오타 수</span><b>${committedMistakes}</b></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="big-btn secondary" onclick="closeModal(); showScreen('practiceMenu')">연습 선택</button>
+          <button class="big-btn" onclick="closeModal(); restartCurrentMode()">다시 연습</button>
+        </div>
+      `);
+    }
+
+    function restartCurrentMode() {
+      if (!session) return;
+      const label = session.label;
+      if (label.includes('왼손')) startCyrillicPractice('left');
+      else if (label.includes('오른손')) startCyrillicPractice('right');
+      else if (label.includes('양손')) startCyrillicPractice('both');
+      else if (label.includes('단어')) startWordPractice();
+      else if (label.includes('단문')) startShortSentencePractice();
+      else startSession(session.label, session.questions, session.type);
+    }
+
+    function renderKeyboard() {
+      const html = KEY_ROWS.map(row => `<div class="kb-row">${
+        row.map(([ru, ko]) => `<button class="key ${ru === ' ' ? 'space' : ''}" data-ru="${escapeAttr(ru)}" onclick="insertVirtualKey('${escapeJs(ru)}')"><b>${ru === ' ' ? 'Space' : escapeHtml(ru)}</b><small>${escapeHtml(ko)}</small></button>`).join('')
+      }</div>`).join('');
+      $('keyboard').innerHTML = html;
+    }
+
+    function highlightNextKey(ch) {
+      document.querySelectorAll('.key').forEach(k => k.classList.remove('active'));
+      if (!ch) return;
+      const lower = ch.toLowerCase();
+      const key = [...document.querySelectorAll('.key')].find(k => k.dataset.ru === lower || k.dataset.ru === ch);
+      if (key) key.classList.add('active');
+    }
+
+    function insertVirtualKey(ch) {
+      const input = $('typingInput');
+      input.focus();
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+      input.selectionStart = input.selectionEnd = start + ch.length;
+      if (!startedAt) startedAt = Date.now();
+      renderTarget(input.value);
+      updateStats();
+      playKeyFeedback();
+    }
+
+    $('typingInput').addEventListener('keydown', (e) => {
+      if (!session) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitAnswer();
+        return;
+      }
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key.length === 1) {
+        const mapped = e.shiftKey ? SHIFT_TO_RU[e.key.toLowerCase()] : EN_TO_RU[e.key];
+        if (mapped) {
+          e.preventDefault();
+          insertText(mapped);
+        } else if (!startedAt && e.key.trim()) {
+          startedAt = Date.now();
+        }
+      }
+    });
+
+    $('typingInput').addEventListener('input', () => {
+      if (!startedAt && $('typingInput').value.length) startedAt = Date.now();
+      renderTarget($('typingInput').value);
+      updateStats();
+    });
+
+    function insertText(text) {
+      const input = $('typingInput');
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      input.value = input.value.slice(0, start) + text + input.value.slice(end);
+      input.selectionStart = input.selectionEnd = start + text.length;
+      if (!startedAt) startedAt = Date.now();
+      renderTarget(input.value);
+      updateStats();
+      playKeyFeedback();
+    }
+
+    function playKeyFeedback() {
+      if (!SETTINGS.sfx) return;
+      document.body.animate([{ transform:'translateY(0)' }, { transform:'translateY(.2px)' }, { transform:'translateY(0)' }], { duration: 60 });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function escapeAttr(str) { return escapeHtml(str).replace(/"/g, '&quot;'); }
+    function escapeJs(str) { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n'); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    renderKeyboard();
+  </script>
+</body>
+</html>
